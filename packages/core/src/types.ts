@@ -26,10 +26,18 @@ export interface MatcherStatus {
   decisionModel: string;
 }
 
+/** Persistence for validated catalog embeddings; contains no user messages. */
+export interface EmbeddingCache {
+  read(key: string): Promise<string | null>;
+  write(key: string, contents: string): Promise<void>;
+}
+
 export interface MatcherOptions {
   apiKey?: string;
   /** Defaults to the OS temporary directory; may be shared by CLI and server. */
   cacheDir?: string;
+  /** Override filesystem persistence, for example with an R2 bucket. Takes precedence over cacheDir. */
+  cache?: EmbeddingCache;
   /** An existing OpenAI client, for custom transport settings or testing. */
   client?: OpenAI;
 }

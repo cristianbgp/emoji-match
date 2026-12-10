@@ -26,6 +26,8 @@ The build targets Bun and keeps runtime dependencies external, including the wor
 
 ## Endpoints
 
+For Workers, R2, secrets and same-origin routing, follow [Cloudflare deployment](../../docs/deploy-cloudflare.md). `src/worker.ts` is the deployment entry point; `src/index.ts` remains the local Bun server. Both use the same Hono app and contract.
+
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Process health; no model call |

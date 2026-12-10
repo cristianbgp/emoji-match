@@ -9,6 +9,12 @@
     "apps/*"
   ],
   "scripts": {
+    "cf:login": "wrangler login",
+    "cf:whoami": "wrangler whoami",
+    "cf:check": "bun run cf:build && node scripts/check-cloudflare.mjs",
+    "cf:build": "bun run --cwd packages/core build && bun run --cwd apps/web build && wrangler deploy --dry-run --env='' --config apps/api/wrangler.jsonc --outdir .cache/cloudflare && wrangler deploy --dry-run --env='' --config apps/web/wrangler.jsonc --outdir .cache/cloudflare",
+    "cf:deploy:api": "bun run --cwd packages/core build && wrangler deploy --env='' --config apps/api/wrangler.jsonc",
+    "cf:deploy:web": "bun run --cwd apps/web build && wrangler deploy --env='' --config apps/web/wrangler.jsonc",
     "dev": "bun run --cwd packages/core build && crew",
     "dev:web": "bun run --cwd apps/web dev",
     "dev:api": "bun run --cwd apps/api dev",
@@ -25,8 +31,10 @@
     "@cristianbgp/crew": "0.2.2",
     "@types/bun": "1.4.4",
     "@types/node": "26.6.6",
+    "miniflare": "5.20261208.1",
     "portless": "0.17.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "wrangler": "4.173.1"
   }
 }

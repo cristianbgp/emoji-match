@@ -24,3 +24,5 @@ Results have status `matched`, `no_match`, or `refused`, nullable emoji/name/id/
 Only base emojis are eligible: no skin-tone variants; equivalent gender/hair variants collapse to their base where available. Retrieval searches the whole base catalog and offers 40 candidates plus a fallback to Decisions. This does not guarantee the globally best emoji. Probability and similarity are not measured accuracy.
 
 MIT-licensed. For the terminal command, install `@cristianbgp/emoji-match` instead. Agent-run live OpenAI selection testing remains pending; automated tests use controlled responses.
+
+The workspace source also accepts an optional `cache` implementing `EmbeddingCache`: asynchronous `read(key): Promise<string | null>` and `write(key, contents): Promise<void>`. This overrides `cacheDir`; the matcher owns fingerprint keys and validation. The API Worker uses an R2 adapter. This addition is not yet in the published 0.1.0 package; the monorepo builds its own workspace source for deployment.

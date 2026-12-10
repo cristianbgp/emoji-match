@@ -104,6 +104,49 @@ describe("message matching through the real OpenAI SDK boundary", () => {
 });
 
 describe("catalog index integrity", () => {
+  it("persists through an injected cache and reuses it across matcher instances", async () => {
+    const values = new Map<string, string>();
+    const cache = {
+      read: vi.fn(async (key: string) => values.get(key) ?? null),
+      write: vi.fn(async (key: string, contents: string) => { values.set(key, contents); }),
+    };
+    const fake = fixture();
+    const matcher = createEmojiMatcher({ client: fake.client, cache });
+    const results = await Promise.all([matcher.prepareIndex(), matcher.prepareIndex()]);
+    expect(results).toEqual(Array(2).fill({ count: getCatalog().length, cacheHit: false }));
+    expect(fake.calls).toHaveLength(1);
+    expect(cache.write).toHaveBeenCalledOnce();
+    expect([...values.keys()][0]).toMatch(/^embeddings\/[a-f0-9]{64}\.json$/);
+    const cold = fixture();
+    expect(await createEmojiMatcher({ client: cold.client, cache }).prepareIndex())
+      .toEqual({ count: getCatalog().length, cacheHit: true });
+    expect(cold.calls).toHaveLength(0);
+  });
+
+  it.each(["{", '{"fingerprint":"old"}'])("rebuilds invalid injected cache data (%s)", async (contents) => {
+    const cache = { read: async () => contents, write: vi.fn(async () => {}) };
+    const fake = fixture();
+    expect(await createEmojiMatcher({ client: fake.client, cache }).prepareIndex())
+      .toEqual({ count: getCatalog().length, cacheHit: false });
+    expect(cache.write).toHaveBeenCalledOnce();
+    expect(fake.calls).toHaveLength(1);
+  });
+
+  it("does not treat storage read failures as cache misses", async () => {
+    const cache = { read: async () => { throw new Error("Storage unavailable"); }, write: vi.fn() };
+    const fake = fixture();
+    await expect(createEmojiMatcher({ client: fake.client, cache }).prepareIndex()).rejects.toThrow("Storage unavailable");
+    expect(fake.calls).toHaveLength(0);
+    expect(cache.write).not.toHaveBeenCalled();
+  });
+
+  it("does not keep a successful memory index when persistence fails", async () => {
+    const cache = { read: async () => null, write: async () => { throw new Error("Storage full"); } };
+    const matcher = createEmojiMatcher({ client: fixture().client, cache });
+    await expect(matcher.prepareIndex()).rejects.toThrow("Storage full");
+    expect(await matcher.getStatus()).toMatchObject({ indexReady: false });
+  });
+
   it("reconstructs out-of-order rows and prepares every catalog entry", async () => {
     const fake = fixture();
     const cacheDir = await cacheDirectory();

@@ -57,6 +57,7 @@ Emoji Match searches **1,783 base emojis** from Emojibase, then asks OpenAI to c
 - [Core library](packages/core/README.md) — use the matcher in your own server-side code.
 - [API reference](apps/api/README.md) — endpoints, schemas, and Swagger UI.
 - [Development](docs/development.md) — run the monorepo and its checks.
+- [Deploy to Cloudflare](docs/deploy-cloudflare.md) — Workers, R2, secrets and custom domains.
 - [Brand assets](docs/brand/README.md) · [SEO setup](docs/seo.md) · [Releases](docs/releasing.md)
 
 Built with [Emojibase](https://emojibase.dev/) and [OpenAI](https://developers.openai.com/). [MIT licensed](LICENSE).

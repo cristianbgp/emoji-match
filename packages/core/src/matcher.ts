@@ -1,10 +1,9 @@
 import OpenAI from "openai";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { z } from "zod";
 import { getCatalog } from "./catalog.js";
 import { embed, EMBEDDING_MODEL, EmbeddingIndex } from "./embeddings.js";
 import { EmojiMatchError } from "./types.js";
+import { createFileCache } from "./file-cache.js";
 import type { EmojiMatcher, MatchCandidate, MatcherOptions, MatchResult } from "./types.js";
 
 export const DECISION_MODEL = "gpt-6-luna";
@@ -49,8 +48,7 @@ export function createEmojiMatcher(options: MatcherOptions = {}): EmojiMatcher {
     client = new OpenAI({ apiKey, timeout: 30_000, maxRetries: 0 });
     return client;
   };
-  const cacheDir = options.cacheDir ?? process.env.EMOJI_MATCH_CACHE_DIR ?? join(tmpdir(), "emoji-match");
-  const index = new EmbeddingIndex(cacheDir, getClient);
+  const index = new EmbeddingIndex(options.cache ?? createFileCache(options.cacheDir), getClient);
 
   return {
     async getStatus() {

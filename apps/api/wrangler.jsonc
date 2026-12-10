@@ -1,0 +1,23 @@
+{
+  // Bun remains the local entry point; this configuration bundles src/worker.ts.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "emoji-match-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "emoji-match-api.cristianbgp.com", "custom_domain": true }],
+  "r2_buckets": [
+    { "binding": "EMBEDDINGS", "bucket_name": "emoji-match-embeddings" }
+  ],
+  "env": {
+    "preview": {
+      "name": "emoji-match-api-preview",
+      "routes": [],
+      "r2_buckets": [
+        { "binding": "EMBEDDINGS", "bucket_name": "emoji-match-embeddings-preview" }
+      ]
+    }
+  }
+}

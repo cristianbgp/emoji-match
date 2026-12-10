@@ -1,10 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
 import type OpenAI from "openai";
 import { z } from "zod";
 import { getCatalog } from "./catalog.js";
 import { EmojiMatchError } from "./types.js";
+import type { EmbeddingCache } from "./types.js";
 
 export const EMBEDDING_MODEL = "text-embedding-3-small";
 export const DIMENSIONS = 256;
@@ -22,6 +21,7 @@ const cacheSchema = z.object({
   vectors: z.array(vectorSchema).length(catalog.length),
 });
 export type CatalogIndex = z.infer<typeof cacheSchema>;
+const cacheKey = `embeddings/${fingerprint}.json`;
 
 function normalize(vector: number[]): number[] {
   const norm = Math.hypot(...vector);
@@ -47,17 +47,12 @@ export class EmbeddingIndex {
   private memory?: CatalogIndex;
   private preparing?: Promise<{ index: CatalogIndex; cacheHit: boolean }>;
 
-  constructor(private readonly directory: string, private readonly getClient: () => OpenAI) {}
+  constructor(private readonly cache: EmbeddingCache, private readonly getClient: () => OpenAI) {}
 
   async read(): Promise<CatalogIndex | null> {
     if (this.memory) return this.memory;
-    let contents: string;
-    try {
-      contents = await readFile(join(this.directory, "embeddings.json"), "utf8");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw error;
-    }
+    const contents = await this.cache.read(cacheKey);
+    if (contents === null) return null;
     let json: unknown;
     try { json = JSON.parse(contents); } catch { return null; }
     const parsed = cacheSchema.safeParse(json);
@@ -87,14 +82,7 @@ export class EmbeddingIndex {
       vectors.push(...await embed(client, descriptions));
     }
     const index: CatalogIndex = { fingerprint, ids: catalog.map((entry) => entry.id), vectors };
-    await mkdir(this.directory, { recursive: true });
-    const temporary = join(this.directory, `embeddings-${randomUUID()}.tmp`);
-    try {
-      await writeFile(temporary, JSON.stringify(index), { flag: "wx", mode: 0o600 });
-      await rename(temporary, join(this.directory, "embeddings.json"));
-    } finally {
-      await rm(temporary, { force: true });
-    }
+    await this.cache.write(cacheKey, JSON.stringify(index));
     this.memory = index;
     return { index, cacheHit: false };
   }
