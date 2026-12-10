@@ -1,0 +1,54 @@
+{
+  "name": "@cristianbgp/emoji-match",
+  "version": "0.2.0",
+  "description": "Match messages to emojis through Emoji Match API or your own OpenAI key.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "emoji-match": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "scripts": {
+    "match": "bun src/index.ts match",
+    "index:prepare": "bun src/index.ts prepare",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "bun run build",
+    "generate": "orval --config orval.config.ts"
+  },
+  "dependencies": {
+    "@cristianbgp/emoji-match-core": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "author": "cristianbgp",
+  "homepage": "https://github.com/cristianbgp/emoji-match#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristianbgp/emoji-match.git",
+    "directory": "apps/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/cristianbgp/emoji-match/issues"
+  },
+  "keywords": [
+    "emoji",
+    "emojibase",
+    "openai",
+    "emoji-match",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "devDependencies": {
+    "orval": "8.47.0"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "@cristianbgp/emoji-match-core",
+  "version": "0.1.0",
+  "description": "Match a message to a base emoji with Emojibase and OpenAI Decisions.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "bun run build"
+  },
+  "dependencies": {
+    "emojibase-data": "18.0.0",
+    "openai": "7.57.0",
+    "zod": "4.6.7"
+  },
+  "author": "cristianbgp",
+  "homepage": "https://github.com/cristianbgp/emoji-match#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristianbgp/emoji-match.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/cristianbgp/emoji-match/issues"
+  },
+  "keywords": [
+    "emoji",
+    "emojibase",
+    "openai",
+    "emoji-match",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "emoji-match",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd packages/core build && crew",
+    "dev:web": "bun run --cwd apps/web dev",
+    "dev:api": "bun run --cwd apps/api dev",
+    "dev:web:direct": "bun run --cwd apps/web dev:direct",
+    "dev:api:direct": "bun run --cwd apps/api dev:direct",
+    "match": "bun run --cwd packages/core build && bun run --cwd apps/cli match",
+    "index:prepare": "bun run --cwd packages/core build && bun run --cwd apps/cli index:prepare",
+    "generate": "bun run --cwd packages/core build && bun run --cwd apps/api generate && bun run --cwd apps/web generate && bun run --cwd apps/cli generate",
+    "test": "vitest run",
+    "typecheck": "bun run --filter '*' typecheck",
+    "build": "bun run --cwd packages/core build && bun run --cwd apps/api build && bun run --cwd apps/cli build && bun run --cwd apps/web build"
+  },
+  "devDependencies": {
+    "@cristianbgp/crew": "0.2.2",
+    "@types/bun": "1.4.4",
+    "@types/node": "26.6.6",
+    "portless": "0.17.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
